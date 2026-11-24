@@ -1,24 +1,31 @@
 from commands import CommandInterface
-from xrp import XRPMotor, XRPReflectanceSensor
+from xrp import XRPReflectanceSensor, XRPServo
+from subsystems import DrivetrainSS
+import math
+
 
 TAG = "Drivetrain:"
 LINE_THRESHOLD = 0.7
 AUTO_GAS = 0.37
 AUTO_STEER = 0.21
+CLAW_OPEN = 30
+CLAW_CLOSE = 90
 
 class DrivetrainCommand(CommandInterface):
 
     def __init__(
-        self, btns: list[str]
+        self, btns: list[str],
+        drivetrain: DrivetrainSS,
+        servo: XRPServo
     ):
         """Needs two joystick, first steer and second gas"""
         super().__init__(btns)
-        self.leftMotor = XRPMotor(0)
-        self.rightMotor = XRPMotor(1)
-        self.rightMotor.setInverted(True)
         self.line = XRPReflectanceSensor()
-        self.steerValue = 0
+        self.drive = drivetrain
+        self.servo = servo
         self.gasValue = 0
+        self.steerValue = 0
+        self.clawState = CLAW_OPEN
         print(f"{TAG} Initialized")
 
     def update(self) -> None:
@@ -40,21 +47,22 @@ class DrivetrainCommand(CommandInterface):
         if not leftComparison and not rightComparison:
             self.gasValue = AUTO_GAS
             self.steerValue = 0
+            self.clawState = CLAW_OPEN
         elif leftComparison and not rightComparison:
             self.gasValue = AUTO_GAS
             self.steerValue = AUTO_STEER
+            self.clawState = CLAW_OPEN
         elif not leftComparison and rightComparison:
             self.gasValue = AUTO_GAS
             self.steerValue = -AUTO_STEER
+            self.clawState = CLAW_OPEN
         elif leftComparison and rightComparison:
             self.gasValue = 0
             self.steerValue = 0
+            self.clawState = CLAW_CLOSE
 
-        self._drive()
-
-    def _drive(self) -> None:
-        self.leftMotor.set(self.gasValue - self.steerValue)
-        self.rightMotor.set(self.gasValue + self.steerValue)
+        self.servo.setAngle(math.radians(self.clawState))
+        self.drive.drive(self.gasValue,self.steerValue)
 
     def _trigger(self, btn_v: float, index: int = 0) -> None:
         _ = self.getComparison()
@@ -64,4 +72,4 @@ class DrivetrainCommand(CommandInterface):
         elif index == 1:
             self.gasValue = btn_v
 
-        self._drive()
+        self.drive.drive(self.gasValue,self.steerValue)

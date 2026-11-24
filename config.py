@@ -6,6 +6,10 @@ from commands import (
     ClawCommand,
 )
 
+from subsystems import DrivetrainSS
+
+from xrp import XRPServo
+
 """
 Here is the approach we used to program the robot:
 
@@ -26,6 +30,9 @@ We want the config to remain as simple and efficient as possible so we can creat
 
 # We define base wpilib instances so we do not create / destroy in each lambda call
 _input_remote = wpilib.Joystick(0)
+
+clawServo = XRPServo(5)
+drivetrain = DrivetrainSS(0, 1)
 
 config = {
     # Will be used and imported directly by subsystems and modules
@@ -56,12 +63,15 @@ config = {
         # Initialize your commands here\
         DrivetrainCommand(
             ["leftRightAxis", "gasAxis"],
+            drivetrain,
+            clawServo,
         ),
         ArmCommand(
             ["btnA", "btnB", "btnX", "btnY"]
         ),
         ClawCommand(
-            ["btnLB", "btnRB"]
+            ["btnLB", "btnRB"],
+            clawServo,
         )
     ],
 }
