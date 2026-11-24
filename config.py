@@ -3,6 +3,7 @@ import wpilib
 from commands import (
     DrivetrainCommand,
     ArmCommand,
+    ClawCommand,
 )
 
 """
@@ -31,8 +32,8 @@ config = {
     "controller": {
         "axies": {
             # ID : Function inside a tuple
-            ("leftRightAxis", lambda: _input_remote.getRawAxis(0)),
-            ("gasAxis", lambda: ((- _input_remote.getRawAxis(2)) + _input_remote.getRawAxis(3))),
+            ("leftRightAxis", lambda: (- _input_remote.getRawAxis(0))),
+            ("gasAxis", lambda: (_input_remote.getRawAxis(5) + 1 )/2 - (_input_remote.getRawAxis(2) + 1 )/2),
         },
         "buttons": {
             # ID : Function inside a tuple
@@ -40,8 +41,8 @@ config = {
             ("btnB", lambda: _input_remote.getRawButton(2)),
             ("btnX", lambda: _input_remote.getRawButton(3)),
             ("btnY", lambda: _input_remote.getRawButton(4)),
-            ("btn5", lambda: _input_remote.getRawButton(5)),
-            ("btn6", lambda: _input_remote.getRawButton(6)),
+            ("btnLB", lambda: _input_remote.getRawButton(5)),
+            ("btnRB", lambda: _input_remote.getRawButton(6)),
             ("btn7", lambda: _input_remote.getRawButton(7)),
             ("btn8", lambda: _input_remote.getRawButton(8)),
             ("btn9", lambda: _input_remote.getRawButton(9)),
@@ -57,7 +58,10 @@ config = {
             ["leftRightAxis", "gasAxis"],
         ),
         ArmCommand(
-            "btnA"
+            ["btnA", "btnB", "btnX", "btnY"]
+        ),
+        ClawCommand(
+            ["btnLB", "btnRB"]
         )
     ],
 }
